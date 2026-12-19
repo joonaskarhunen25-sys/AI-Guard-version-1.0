@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import re
 from typing import Callable
 
@@ -30,6 +30,11 @@ class GuardConfig:
     secret_patterns: tuple[str, ...] = DEFAULT_SECRET_PATTERNS  # Mahdollistaa sääntöjen päivittämisen ilman runkoa.
 
 
+def _contains_secret(text: str, patterns: tuple[str, ...]) -> bool:
+    """Yhteinen salaisuustarkistus, jotta syötteen ja vastauksen säännöt pysyvät samana."""
+    return any(re.search(pattern, text) for pattern in patterns)  # Välttää regex-silmukan toiston.
+
+
 def validate_input(text: object, config: GuardConfig = GuardConfig()) -> GuardResult:
     """Tarkistaa syötteen ennen LLM-kutsua, jotta roska ja salaisuudet pysähtyvät heti."""
     if not isinstance(text, str):
@@ -42,9 +47,8 @@ def validate_input(text: object, config: GuardConfig = GuardConfig()) -> GuardRe
     if len(cleaned) > config.max_chars:
         return GuardResult(False, "", "too_long")  # Katkaisee ylipitkät syötteet hallitusti.
 
-    for pattern in config.secret_patterns:
-        if re.search(pattern, cleaned):
-            return GuardResult(False, "", "secret_detected")  # Estää salaisuusvuodon ennen mallikutsua.
+    if _contains_secret(cleaned, config.secret_patterns):
+        return GuardResult(False, "", "secret_detected")  # Estää salaisuusvuodon ennen mallikutsua.
 
     return GuardResult(True, cleaned, "ok")  # Palauttaa siivotun tekstin jatkokäsittelyyn.
 
@@ -80,7 +84,14 @@ def guarded_call(
     except Exception:
         return GuardResult(False, "", "llm_error")  # Piilottaa raa'at tracebackit ja pitää rajapinnan vakaana.
 
-    if not isinstance(output, str) or not output.strip():
+    if not isinstance(output, str):
+        return GuardResult(False, "", "invalid_output_type")  # Estää ei-merkkijonojen etenemisen.
+
+    cleaned_output = output.strip()  # Siistii vastauksen ennen lopputarkistuksia.
+    if not cleaned_output:
         return GuardResult(False, "", "empty_output")  # Estää tyhjän vastauksen etenemisen.
 
-    return GuardResult(True, output.strip(), "ok")  # Yhtenäinen onnistunut paluu.
+    if _contains_secret(cleaned_output, config.secret_patterns):
+        return GuardResult(False, "", "output_secret_detected")  # Estää mallin vuotaman salaisuuden.
+
+    return GuardResult(True, cleaned_output, "ok")  # Yhtenäinen onnistunut paluu.
