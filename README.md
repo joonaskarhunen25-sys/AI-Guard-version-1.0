@@ -29,7 +29,7 @@ else:
     print(f"Estetty: {res.reason}")
 ```
 
-## `reason`-koodit
+## `syy`-koodit
 - `ok` – läpäisi tarkistukset
 - `invalid_type` – syöte ei ole `str`
 - `empty_input` – tyhjä syöte
