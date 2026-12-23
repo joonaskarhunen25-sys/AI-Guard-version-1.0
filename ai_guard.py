@@ -24,6 +24,7 @@ DEFAULT_SECRET_PATTERNS: tuple[str, ...] = (
 class GuardConfig:
     """Kootut rajat yhdessä paikassa, jotta ne eivät hajaudu ympäri projektia."""
     max_chars: int = 4000  # Rajaa syötteen koon ennustettavan hinnan ja kontekstin vuoksi.
+    max_output_chars: int = 8000  # Estää jättimäiset mallivastaukset ennen kuin ne päätyvät kutsujalle.
     default_system_prompt: str = (
         "Vastaa napakasti, selkeästi ja asiatyylisesti ilman turhaa täytettä."
     )  # Lukitsee perustyylin oletuksena.
@@ -90,6 +91,9 @@ def guarded_call(
     cleaned_output = output.strip()  # Siistii vastauksen ennen lopputarkistuksia.
     if not cleaned_output:
         return GuardResult(False, "", "empty_output")  # Estää tyhjän vastauksen etenemisen.
+
+    if len(cleaned_output) > config.max_output_chars:
+        return GuardResult(False, "", "output_too_long")  # Katkaisee liian pitkän vastauksen hallitusti.
 
     if _contains_secret(cleaned_output, config.secret_patterns):
         return GuardResult(False, "", "output_secret_detected")  # Estää mallin vuotaman salaisuuden.
