@@ -1,6 +1,6 @@
 # AI-Guard
 
-Pieni, nollariippuvuuksinen Python-moduuli, joka toimii turvaporttina LLM-kutsujen ympärillä (`ai_guard.py`). Validoi syötteen ja vastauksen, estää ilmeiset API-avaimet/salaisuudet regexillä ja palauttaa aina `GuardResult(ok, text, reason)` ilman kaatumisia.
+Pieni, nollariippuvuuksinen Python-moduuli, joka toimii turvaporttina LLM-kutsujen ympärillä (`ai_guard.py`). Validoi syötteen ja vastauksen, estää ilmeiset API-avaimet ja salaisuudet regexillä ja palauttaa aina `GuardResult(ok, text, reason)` ilman kaatumisia.
 
 ## Tiedostot
 - `ai_guard.py` – ydin (`GuardResult`, `GuardConfig`, `validate_input`, `build_messages`, `guarded_call`)
