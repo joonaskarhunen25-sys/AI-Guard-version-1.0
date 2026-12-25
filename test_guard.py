@@ -57,3 +57,39 @@ def test_output_too_long_blocked():
 
     res = guarded_call(long_llm, "Hei", config=cfg)  
     assert not res.ok and res.text == "" and res.reason == "output_too_long" 
+
+def test_pii_email_blocked_in_default_mode():
+    res = validate_input("Ota yhteyttä: testi@esimerkki.fi")
+    assert not res.ok and res.reason == "pii_detected"
+
+
+def test_pii_email_and_secret_redacted_in_redact_mode():
+    cfg = GuardConfig(mode="redact")
+    res = validate_input("Maili testi@esimerkki.fi ja avain sk-1234567890abcdef", cfg)
+    assert res.ok
+    assert res.redacted
+    assert res.reason == "redacted"
+    assert "[REDACTED_EMAIL]" in res.text
+    assert "[REDACTED_SECRET]" in res.text
+
+
+def test_output_pii_blocked_in_default_mode():
+    def leaky_llm(_messages):
+        return "Soita numeroon +358 40 123 4567"
+
+    res = guarded_call(leaky_llm, "Anna puhelinnumero")
+    assert not res.ok and res.reason == "output_pii_detected"
+
+
+def test_output_redacted_in_redact_mode():
+    cfg = GuardConfig(mode="redact")
+
+    def leaky_llm(_messages):
+        return "Vastaus: testi@esimerkki.fi"
+
+    res = guarded_call(leaky_llm, "Hei", config=cfg)
+    assert res.ok
+    assert res.redacted
+    assert res.reason == "output_redacted"
+    assert "[REDACTED_EMAIL]" in res.text
+    
