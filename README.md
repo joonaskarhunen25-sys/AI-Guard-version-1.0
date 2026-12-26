@@ -72,17 +72,17 @@ else:
 
 | Arvo | Merkitys |
 | :--- | :--- |
-| `ok` | Tarkistus meni läpi ilman osumia |
+| `ok` | Tarkistus meni läpi ilman ongelmia |
 | `invalid_type` | Käyttäjän teksti ei ole merkkijono |
 | `empty_input` | Käyttäjän teksti on tyhjä |
 | `too_long` | Käyttäjän teksti on liian pitkä |
 | `secret_detected` | Mahdollinen salaisuus käyttäjän tekstissä (`block`-tila) |
 | `pii_detected` | Mahdollinen henkilötieto käyttäjän tekstissä (`block`-tila) |
 | `redacted` | Käyttäjän tekstistä maskattiin salaisuus tai henkilötieto (`redact`-tila) |
-| `llm_error` | `call_fn` nosti poikkeuksen |
+| `llm_error` | `call_fn` nosti poikkeuksen/errorin |
 | `invalid_output_type` | Mallin vastaus ei ole merkkijono |
 | `empty_output` | Mallin vastaus on tyhjä |
-| `output_too_long` | Mallin vastaus on liian pitkä |
+| `output_too_long` | Mallin vastaus on liian pitkä 
 | `output_secret_detected` | Mahdollinen salaisuus mallin vastauksessa (`block`-tila) |
 | `output_pii_detected` | Mahdollinen henkilötieto mallin vastauksessa (`block`-tila) |
 | `output_redacted` | Mallin vastauksesta maskattiin salaisuus tai henkilötieto (`redact`-tila) |
